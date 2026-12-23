@@ -3,6 +3,10 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import PrintTitle from '../components/PrintTitle.astro';
 import T from '../components/T.astro';
 import site from '../data/site.json';
+import { langOf, localize } from '../lib/i18n';
+
+const lang = langOf(Astro.url);
+const to = (path: string) => localize(path, lang);
 
 const tickets = [
   { href: '/projects/ceviz', color: 'var(--lime)', side: { en: 'Now', tr: 'Şimdi' }, k: { en: 'now', tr: 'şu an' },
@@ -64,7 +68,10 @@ const pills = ['--c1', '--c2', '--c3', '--c4', '--c5', '--night-text', '--c7', '
     </div>
     <div class="hero">
       <div class="hero-text">
-        <PrintTitle en="This is where I document my journey." tr="Yolculuğumu burada belgeliyorum." size="clamp(52px, 7.6vw, 124px)" />
+        <h1 class="hero-h">
+          <span class="disp hero-name" lang="tr">İsmail Özyurt</span><span class="sr-only"> — </span>
+          <PrintTitle as="span" en="This is where I document my journey." tr="Yolculuğumu burada belgeliyorum." size="clamp(52px, 7.6vw, 124px)" />
+        </h1>
         <p class="lede hero-lede">
           <T
             en="I lead and build real products with Flutter, Firebase and Python — not just prototypes. As CTO at Ceviz Biyoteknoloji, I lead technology and product work; I also bring hands-on experience in SQL, .NET, and enterprise MES systems."
@@ -73,12 +80,12 @@ const pills = ['--c1', '--c2', '--c3', '--c4', '--c5', '--night-text', '--c7', '
         </p>
         <div class="btns">
           <a class="btn btn--ink" href="https://ismail.ozyurt.dev"><T en="See my work on ismail.ozyurt.dev →" tr="Çalışmalarımı ismail.ozyurt.dev’de gör →" /></a>
-          <a class="btn" href="/contact"><T en="Get in touch" tr="İletişime geç" /></a>
+          <a class="btn" href={to('/contact')}><T en="Get in touch" tr="İletişime geç" /></a>
         </div>
       </div>
       <figure class="fig portrait">
         <span class="fig-block" style="background: var(--c1)" aria-hidden="true"></span>
-        <img src="/images/portrait.jpg" width="869" height="928" alt="Portrait of İsmail Özyurt" fetchpriority="high" />
+        <img src="/images/portrait.jpg" width="869" height="928" alt={lang === 'tr' ? 'İsmail Özyurt’un portresi' : 'Portrait of İsmail Özyurt'} fetchpriority="high" />
         <span class="tick tick-h" aria-hidden="true"></span><span class="tick tick-v" aria-hidden="true"></span>
         <figcaption class="k"><T en="Fig. 01" tr="Şekil 01" /> — <span lang="tr">İsmail Özyurt, Kütahya</span></figcaption>
       </figure>
@@ -88,7 +95,7 @@ const pills = ['--c1', '--c2', '--c3', '--c4', '--c5', '--night-text', '--c7', '
   <section class="wrap tickets-sec" aria-label="Now, before, ahead">
     <div class="tickets">
       {tickets.map((t) => (
-        <a class="tk lift" href={t.href}>
+        <a class="tk lift" href={to(t.href)}>
           <span class="tk-stub" style={`background: ${t.color}`}>
             <span class="disp tk-side"><T t={t.side} /></span>
             <span class="tk-bars" style={`background: ${t.bars}`} aria-hidden="true"></span>
@@ -134,7 +141,7 @@ const pills = ['--c1', '--c2', '--c3', '--c4', '--c5', '--night-text', '--c7', '
           <p class="k"><T t={b.k} /></p>
           <h3 class="disp building-h" lang={b.hLang}><T t={b.h} /></h3>
           <p class="muted"><T t={b.p} /></p>
-          <a class="ulink" href={b.href}><T t={b.link} /></a>
+          <a class="ulink" href={to(b.href)}><T t={b.link} /></a>
         </article>
       ))}
     </div>
@@ -147,7 +154,7 @@ const pills = ['--c1', '--c2', '--c3', '--c4', '--c5', '--night-text', '--c7', '
     </div>
     <div class="tiles">
       {tiles.map((t, i) => (
-        <a class="tile lift" href={t.href} style={`background: ${t.color}`}>
+        <a class="tile lift" href={to(t.href)} style={`background: ${t.color}`}>
           <span class="tile-top"><span class="disp tile-n">{String(i + 1).padStart(2, '0')}</span><span aria-hidden="true" class="tile-arr">→</span></span>
           <span class="tile-bottom"><span class="disp tile-t"><T t={t.t} /></span><span class="tile-d"><T t={t.d} /></span></span>
         </a>
@@ -161,8 +168,8 @@ const pills = ['--c1', '--c2', '--c3', '--c4', '--c5', '--night-text', '--c7', '
         <p class="k" style="color: var(--lime)"><T en="Next door" tr="Kapı komşusu" /> · <span lang="en">ismail.ozyurt.dev</span></p>
         <h2 id="sister" class="disp sister-h"><T en="The apps have their own address." tr="Uygulamaların kendi adresi var." /></h2>
         <p class="sister-p">
-          <T en="Eleven projects, from Ceviz Flow to an astronomy-camera driver, each with its own colour. This site tells the story; that one shows the work."
-             tr="Ceviz Flow’dan bir astronomi kamerası sürücüsüne on bir proje, her biri kendi renginde. Bu site hikâyeyi anlatıyor; o site işin kendisini gösteriyor." />
+          <T en="Twelve projects, from Ceviz Flow to an astronomy-camera driver, each with its own colour. This site tells the story; that one shows the work."
+             tr="Ceviz Flow’dan bir astronomi kamerası sürücüsüne on iki proje, her biri kendi renginde. Bu site hikâyeyi anlatıyor; o site işin kendisini gösteriyor." />
         </p>
       </div>
       <div class="sister-end">
@@ -176,6 +183,8 @@ const pills = ['--c1', '--c2', '--c3', '--c4', '--c5', '--night-text', '--c7', '
 <style>
   .hero { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 40px 56px; }
   .hero-text { flex: 1 1 600px; min-width: 0; display: flex; flex-direction: column; gap: 28px; }
+  .hero-h { display: flex; flex-direction: column; gap: clamp(14px, 1.6vw, 24px); }
+  .hero-name { font-size: clamp(26px, 2.8vw, 44px); line-height: 1; letter-spacing: -0.02em; }
   .hero-lede { max-width: 620px; }
   .portrait { flex: 0 1 400px; min-width: 260px; margin-inline: auto; }
   .portrait img { aspect-ratio: 869 / 928; }

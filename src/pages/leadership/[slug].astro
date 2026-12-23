@@ -6,6 +6,10 @@ import Gallery from '../../components/Gallery.astro';
 import T from '../../components/T.astro';
 import leadership from '../../data/leadership.json';
 import stamps from '../../data/stamps.json';
+import { langOf, localize } from '../../lib/i18n';
+
+const lang = langOf(Astro.url);
+const to = (path: string) => localize(path, lang);
 
 export function getStaticPaths() {
   return leadership.map((item, i) => ({
@@ -26,13 +30,14 @@ const next = leadership[(i + 1) % leadership.length];
 <BaseLayout
   path={`/leadership/${item.slug}`}
   title={org.en}
+  titleTr={org.tr}
   sheet="05"
   description={bi(item.summary).en}
   descriptionTr={bi(item.summary).tr}
 >
   <section class="wrap sheet">
     <div class="sheet-row">
-      <a class="back k" href="/leadership">← <T en="Sheet 05 · Leadership" tr="Sayfa 05 · Liderlik" /></a>
+      <a class="back k" href={to('/leadership')}>← <T en="Sheet 05 · Leadership" tr="Sayfa 05 · Liderlik" /></a>
       <p class="k"><T t={bi(item.period)} /></p>
     </div>
     <div class="detail-intro">
@@ -68,8 +73,8 @@ const next = leadership[(i + 1) % leadership.length];
 
   <section class="wrap sec">
     <div class="next-row">
-      <a class="btn" href="/leadership">← <T en="All roles" tr="Tüm roller" /></a>
-      <a class="ulink" href={`/leadership/${next.slug}`}><T en="Next:" tr="Sıradaki:" />&nbsp;<T t={bi(next.org)} /> →</a>
+      <a class="btn" href={to('/leadership')}>← <T en="All roles" tr="Tüm roller" /></a>
+      <a class="ulink" href={to(`/leadership/${next.slug}`)}><T en="Next:" tr="Sıradaki:" />&nbsp;<T t={bi(next.org)} /> →</a>
     </div>
   </section>
 </BaseLayout>

@@ -4,6 +4,10 @@ import PrintTitle from '../../components/PrintTitle.astro';
 import Gallery from '../../components/Gallery.astro';
 import T from '../../components/T.astro';
 import experience from '../../data/experience.json';
+import { langOf, localize } from '../../lib/i18n';
+
+const lang = langOf(Astro.url);
+const to = (path: string) => localize(path, lang);
 
 export function getStaticPaths() {
   const withSlug = experience.filter((e: any) => e.slug && !e.hidden);
@@ -23,13 +27,14 @@ const color: Record<string, string> = { 'ml-research': 'var(--c5)', gurok: 'var(
 <BaseLayout
   path={`/experience/${item.slug}`}
   title={`${role.en} — ${bi(item.org).en}`}
+  titleTr={`${role.tr} — ${bi(item.org).tr}`}
   sheet="02"
   description={bi(item.summary).en}
   descriptionTr={bi(item.summary).tr}
 >
   <section class="wrap sheet">
     <div class="sheet-row">
-      <a class="back k" href="/experience">← <T en="Sheet 02 · Experience" tr="Sayfa 02 · Deneyim" /></a>
+      <a class="back k" href={to('/experience')}>← <T en="Sheet 02 · Experience" tr="Sayfa 02 · Deneyim" /></a>
       <p class="k"><T t={bi(item.kind)} /></p>
     </div>
     <div class="detail-intro">
@@ -70,8 +75,8 @@ const color: Record<string, string> = { 'ml-research': 'var(--c5)', gurok: 'var(
 
   <section class="wrap sec">
     <div class="next-row">
-      <a class="btn" href="/experience">← <T en="Full timeline" tr="Tüm zaman çizelgesi" /></a>
-      <a class="ulink" href={`/experience/${next.slug}`}><T en="Next:" tr="Sıradaki:" />&nbsp;<T t={bi(next.org)} /> →</a>
+      <a class="btn" href={to('/experience')}>← <T en="Full timeline" tr="Tüm zaman çizelgesi" /></a>
+      <a class="ulink" href={to(`/experience/${next.slug}`)}><T en="Next:" tr="Sıradaki:" />&nbsp;<T t={bi(next.org)} /> →</a>
     </div>
   </section>
 </BaseLayout>

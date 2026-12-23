@@ -1,6 +1,10 @@
 ---
 import site from '../data/site.json';
 import T from './T.astro';
+import { langOf, localize } from '../lib/i18n';
+
+const lang = langOf(Astro.url);
+const to = (path: string) => localize(path, lang);
 
 interface Props {
   sheet?: string;            // "01" … "08" — sayfanın numarası
@@ -24,7 +28,7 @@ const year = new Date().getFullYear();
     <nav class="ftr-col" aria-label="Footer">
       <p class="k"><T en="Sheets" tr="Sayfalar" /></p>
       {site.nav.map((n, i) => (
-        <a href={n.href}><span class="ftr-n">{String(i + 1).padStart(2, '0')}</span><T en={n.en} tr={n.tr} /></a>
+        <a href={to(n.href)}><span class="ftr-n">{String(i + 1).padStart(2, '0')}</span><T en={n.en} tr={n.tr} /></a>
       ))}
     </nav>
 

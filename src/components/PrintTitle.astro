@@ -6,17 +6,22 @@
  * şekilde sınırlanır (kelimeler asla ortadan bölünmez).
  */
 import { widestWord } from '../lib/fit';
+import { langOf } from '../lib/i18n';
 
 interface Props {
   en: string;
   tr?: string;
   enLang?: 'en' | 'tr';  // İngilizce metin Türkçe özel isimse (ör. Ceviz Biyoteknoloji)
-  as?: 'h1' | 'h2' | 'p';
+  as?: 'h1' | 'h2' | 'p' | 'span';
   size?: string;         // istenen en büyük font-size (CSS)
   class?: string;
   id?: string;
 }
 const { en, tr = en, enLang = 'en', as: Tag = 'h1', size = 'clamp(52px, 7.6vw, 124px)', class: cls = '', id } = Astro.props;
+
+const lang = langOf(Astro.url);
+const text = lang === 'tr' ? tr : en;
+const textLang = lang === 'en' && enLang === 'tr' ? 'tr' : undefined;
 
 const vars = [
   `--fs: ${size}`,
@@ -34,14 +39,17 @@ const layers = [
 <Tag class:list={['disp', 'print', cls]} style={vars} id={id}>
   {layers.map((l) => (
     <span class={l.cls} aria-hidden={l.hidden ? 'true' : undefined}>
-      <span class="dr l-en" data-lang="en" lang={enLang === 'tr' ? 'tr' : undefined} style={`--fx: ${l.fx}; --fy: ${l.fy}`}>{en}</span>
-      <span class="dr l-tr" data-lang="tr" lang="tr" style={`--fx: ${l.fx}; --fy: ${l.fy}`}>{tr}</span>
+      {/* Renkli katmanlar metni CSS'ten alır: başlık HTML'de bir kez geçer */}
+      {l.hidden
+        ? <span class={`dr l-${lang}`} lang={textLang} data-t={text} style={`--fx: ${l.fx}; --fy: ${l.fy}`}></span>
+        : <span class={`dr l-${lang}`} lang={textLang} style={`--fx: ${l.fx}; --fy: ${l.fy}`}>{text}</span>}
     </span>
   ))}
 </Tag>
 
 <style>
   .print {
+    display: block;
     position: relative;
     isolation: isolate;
     container-type: inline-size;
@@ -53,6 +61,7 @@ const layers = [
   .pc-b { color: var(--blue); transform: translate(-4px, -2px); }
   .pc-p { color: var(--pink); transform: translate(4px, 3px); }
   .pc-k { position: relative; display: block; mix-blend-mode: multiply; }
+  .pc .dr::before { content: attr(data-t); }
   .dr { display: block; animation: dr 1.6s var(--ease-out) both; }
   .l-en { font-size: min(var(--fs), calc(100cqi / var(--tw-en))); }
   .l-tr { font-size: min(var(--fs), calc(100cqi / var(--tw-tr))); }

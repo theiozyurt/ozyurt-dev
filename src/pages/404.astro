@@ -2,9 +2,13 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PrintTitle from '../components/PrintTitle.astro';
 import T from '../components/T.astro';
+import { langOf, localize } from '../lib/i18n';
+
+const lang = langOf(Astro.url);
+const to = (path: string) => localize(path, lang);
 ---
 
-<BaseLayout path="/404" title="Not found">
+<BaseLayout path="/404" title="Not found" titleTr="Sayfa bulunamadı" noindex>
   <section class="wrap sheet nf">
     <div class="sheet-row">
       <p class="k"><T en="Sheet 404 · Misprint" tr="Sayfa 404 · Baskı hatası" /></p>
@@ -17,8 +21,8 @@ import T from '../components/T.astro';
          tr="Aradığın sayfa yok — ya da taşındı. Geri kalan her şey bir tık uzağında." />
     </p>
     <div class="btns">
-      <a class="btn btn--ink" href="/"><T en="Back home" tr="Ana sayfaya dön" /></a>
-      <a class="btn" href="/projects"><T en="See projects" tr="Projelere bak" /></a>
+      <a class="btn btn--ink" href={to('/')}><T en="Back home" tr="Ana sayfaya dön" /></a>
+      <a class="btn" href={to('/projects')}><T en="See projects" tr="Projelere bak" /></a>
     </div>
   </section>
 </BaseLayout>

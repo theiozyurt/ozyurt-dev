@@ -2,6 +2,11 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PrintTitle from '../components/PrintTitle.astro';
 import T from '../components/T.astro';
+import { langOf, localize } from '../lib/i18n';
+import L from '../components/L.astro';
+
+const lang = langOf(Astro.url);
+const to = (path: string) => localize(path, lang);
 
 const rings = [
   { id: 'build', c: 'var(--lime)', label: { en: 'Build', tr: 'Geliştir' }, items: [
@@ -23,10 +28,11 @@ const rings = [
 
 <BaseLayout
   title="Goals"
+  titleTr="Hedefler"
   path="/goals"
   sheet="06"
   description="İsmail Özyurt on where this is going — building things that work end-to-end, and figuring out what shape that takes long-term."
-  descriptionTr="Bu işin nereye gittiğine dair düşüncelerim — bir fikri baştan sona gerçek bir ürüne dönüştürmek ve bunun uzun vadede alacağı şekil."
+  descriptionTr="İsmail Özyurt’un hedefleri — bir fikri baştan sona gerçek bir ürüne dönüştürmek ve bunun uzun vadede alacağı şekil."
 >
   <section class="wrap sheet">
     <div class="sheet-row">
@@ -60,7 +66,7 @@ const rings = [
               <p class="k"><T t={r.label} /> · <T en="on the record" tr="kayıtlarda" /></p>
               <ul class="plain record-list">
                 {r.items.map((it) => (
-                  <li><span class="dot" style={`background: ${r.c}`} aria-hidden="true"></span><a href={it.href}><T t={it.t} /></a></li>
+                  <li><span class="dot" style={`background: ${r.c}`} aria-hidden="true"></span><a href={to(it.href)}><T t={it.t} /></a></li>
                 ))}
               </ul>
             </div>
@@ -87,12 +93,12 @@ const rings = [
 
   <section class="wrap sec closing">
     <p class="disp big">
-      <span data-lang="en"><span>Build.</span> <span class="blue">Lead.</span> <span class="hl"><span class="hl-bg" aria-hidden="true"></span><span class="hl-t">Learn.</span></span></span>
-      <span data-lang="tr" lang="tr"><span>Geliştir.</span> <span class="blue">Yönet.</span> <span class="hl"><span class="hl-bg" aria-hidden="true"></span><span class="hl-t">Öğren.</span></span></span>
+      <L is="en"><span>Build.</span> <span class="blue">Lead.</span> <span class="hl"><span class="hl-bg" aria-hidden="true"></span><span class="hl-t">Learn.</span></span></L>
+      <L is="tr"><span>Geliştir.</span> <span class="blue">Yönet.</span> <span class="hl"><span class="hl-bg" aria-hidden="true"></span><span class="hl-t">Öğren.</span></span></L>
     </p>
     <div class="btns">
-      <a class="btn btn--ink" href="/projects"><T en="See what I’m building →" tr="Neler geliştirdiğime bak →" /></a>
-      <a class="btn" href="/contact"><T en="Get in touch" tr="İletişime geç" /></a>
+      <a class="btn btn--ink" href={to('/projects')}><T en="See what I’m building →" tr="Neler geliştirdiğime bak →" /></a>
+      <a class="btn" href={to('/contact')}><T en="Get in touch" tr="İletişime geç" /></a>
     </div>
   </section>
 </BaseLayout>

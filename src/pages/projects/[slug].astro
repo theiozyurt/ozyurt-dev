@@ -5,6 +5,10 @@ import Gallery from '../../components/Gallery.astro';
 import T from '../../components/T.astro';
 import projects from '../../data/projects.json';
 import meta from '../../data/project-meta.json';
+import { langOf, localize } from '../../lib/i18n';
+
+const lang = langOf(Astro.url);
+const to = (path: string) => localize(path, lang);
 
 export function getStaticPaths() {
   // "hidden" projeler sayfa üretmez (eski adres public/_redirects ile /projects'e yönlenir)
@@ -25,13 +29,14 @@ const points = (project.points ?? []).map(bi);
 <BaseLayout
   path={`/projects/${project.slug}`}
   title={title.en}
+  titleTr={title.tr}
   sheet="03"
   description={bi(project.summary).en}
   descriptionTr={bi(project.summary).tr}
 >
   <section class="wrap sheet">
     <div class="sheet-row">
-      <a class="back k" href="/projects">← <T en="Sheet 03 · Projects" tr="Sayfa 03 · Projeler" /></a>
+      <a class="back k" href={to('/projects')}>← <T en="Sheet 03 · Projects" tr="Sayfa 03 · Projeler" /></a>
       <p class="k"><T en={`Project ${String(n).padStart(2, '0')}`} tr={`Proje ${String(n).padStart(2, '0')}`} /> · <T t={bi(project.period)} /></p>
     </div>
     <div class="detail-intro">
@@ -75,8 +80,8 @@ const points = (project.points ?? []).map(bi);
 
   <section class="wrap sec">
     <div class="next-row">
-      <a class="btn" href="/projects">← <T en="All projects" tr="Tüm projeler" /></a>
-      <a class="ulink" href={`/projects/${next.slug}`}><T en="Next:" tr="Sıradaki:" />&nbsp;<T t={bi(next.title)} /> →</a>
+      <a class="btn" href={to('/projects')}>← <T en="All projects" tr="Tüm projeler" /></a>
+      <a class="ulink" href={to(`/projects/${next.slug}`)}><T en="Next:" tr="Sıradaki:" />&nbsp;<T t={bi(next.title)} /> →</a>
     </div>
   </section>
 </BaseLayout>

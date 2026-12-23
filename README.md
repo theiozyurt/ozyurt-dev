@@ -32,9 +32,13 @@ npm run preview    # dist/ önizleme
 
 ## Çift dil sistemi
 
-Her iki dil de DOM'a basılır; aktif dili CSS (`html[data-lang]`) gösterir.
-`LangToggle` bileşeni `data-lang` özniteliğini değiştirir ve tercihi `localStorage`'a yazar.
-JS kapalı olsa bile varsayılan (EN) sunucu tarafında set edildiği için içerik görünür.
+Her dilin kendi adresi var: İngilizce kökte (`/cv/`), Türkçe `/tr/` altında (`/tr/cv/`).
+Sayfa dosyası tektir; `astro.config.mjs` içindeki `turkishRoutes` onu iki adreste de yayınlar,
+bileşenler dili adresten okur (`src/lib/i18n.ts`). Her sayfa yalnız kendi dilinin metnini basar;
+hreflang ve canonical `BaseLayout`'ta, arama motorlarının okuduğu kimlik verisi `src/lib/schema.ts`'te.
+
+- Site içi bağlantı: `href={to('/contact')}` (`to`, dile göre doğru adresi verir).
+- İçinde bağlantı ya da biçim olan metin: `<L is="en">…</L><L is="tr">…</L>`.
 
 Yeni çift dilli metin için `T` bileşenini kullan:
 

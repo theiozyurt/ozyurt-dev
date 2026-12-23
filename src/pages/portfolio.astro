@@ -3,6 +3,10 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import PrintTitle from '../components/PrintTitle.astro';
 import T from '../components/T.astro';
 import portfolio from '../data/portfolio.json';
+import { langOf, localize } from '../lib/i18n';
+
+const lang = langOf(Astro.url);
+const to = (path: string) => localize(path, lang);
 
 const colors = ['var(--lime)', 'var(--c11)', 'var(--c9)', 'var(--c7)', 'var(--c5)', 'var(--c10)'];
 const tilts = [-1.4, 1, -0.6, 0.8, -1, 0.5];
@@ -36,6 +40,7 @@ const sites = portfolio.map((s, i) => ({
 
 <BaseLayout
   title="Portfolio"
+  titleTr="Portfolyo"
   path="/portfolio"
   sheet="04"
   description="Websites designed and coded by İsmail Özyurt — the Ceviz Biyoteknoloji brand site, and sites for local businesses in Kütahya. Each one, its purpose, and what it's built with."
@@ -92,7 +97,7 @@ const sites = portfolio.map((s, i) => ({
   <section class="wrap sec manifest-sec" aria-labelledby="manifest">
     <div class="manifest-head">
       <h2 id="manifest" class="disp manifest-h"><T en="Manifest" tr="Sevk listesi" /></h2>
-      <a class="ulink" href="/projects/ceviz"><T en="The Ceviz sites in depth: case study →" tr="Ceviz siteleri ayrıntılı: inceleme →" /></a>
+      <a class="ulink" href={to('/projects/ceviz')}><T en="The Ceviz sites in depth: case study →" tr="Ceviz siteleri ayrıntılı: inceleme →" /></a>
     </div>
     <div class="table-scroll">
       <table class="manifest">
@@ -127,6 +132,7 @@ const sites = portfolio.map((s, i) => ({
   .intro-p { flex: 1 1 360px; max-width: 480px; font-size: 18px; }
 
   .belt {
+    overflow-x: clip; /* etiketler sağdan girerken sayfa yana kaymasın */
     padding-block: clamp(36px, 4vw, 56px);
     border-block: 10px solid #2E3038;
     background-color: #1B1C21;

@@ -37,10 +37,6 @@ h1, h2, h3, h4, p, ul, ol, dl, dd, figure, blockquote { margin: 0; }
 
 ::selection { background: var(--lime); color: var(--ink); }
 
-/* ---------- Çift dil: aktif dili html[data-lang] seçer ---------- */
-html[data-lang="en"] [data-lang="tr"] { display: none !important; }
-html[data-lang="tr"] [data-lang="en"] { display: none !important; }
-
 /* ---------- Yerleşim ---------- */
 .wrap { max-width: var(--max); margin-inline: auto; padding-inline: var(--pad); }
 

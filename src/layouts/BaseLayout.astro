@@ -4,32 +4,46 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import Lightbox from '../components/Lightbox.astro';
 import site from '../data/site.json';
+import { langOf, localize } from '../lib/i18n';
+import { pageGraph } from '../lib/schema';
 
 interface Props {
   title?: string;
+  titleTr?: string;
   description?: string;
   descriptionTr?: string;
-  path?: string;
+  path?: string;               // dilden bağımsız yol: "/cv" (Türkçesi /tr/cv/ olur)
   sheet?: string;              // "01" … "08": alt bilgide "Sayfa NN / 08"
   footer?: 'talk' | 'name';
+  noindex?: boolean;
 }
 
 const {
   title,
+  titleTr = title,
   description = site.description.en,
   descriptionTr = site.description.tr,
   path = '',
   sheet,
   footer = 'talk',
+  noindex = false,
 } = Astro.props;
 
-const pageTitle = title ? `${title} — ${site.name}` : `${site.name} — ${site.role.en}`;
-const canonical = new URL(path, Astro.site ?? 'https://ozyurt.dev').href;
-const ogImage = new URL('/og.jpg?v=3', Astro.site ?? 'https://ozyurt.dev').href;
+const lang = langOf(Astro.url);
+const abs = (p: string) => new URL(p, Astro.site ?? 'https://ozyurt.dev').href;
+const urls = { en: abs(localize(path || '/', 'en')), tr: abs(localize(path || '/', 'tr')) };
+const canonical = urls[lang];
+const isHome = path === '/';
+
+const ownTitle = lang === 'tr' ? titleTr : title;
+const pageTitle = ownTitle ? `${ownTitle} — ${site.name}` : site.homeTitle[lang];
+const desc = lang === 'tr' ? descriptionTr : description;
+const ogImage = abs('/og.jpg?v=3');
+const jsonLd = pageGraph({ lang, canonical, title: pageTitle, description: desc, isHome });
 ---
 
 <!doctype html>
-<html lang="en" data-lang="en">
+<html lang={lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -37,26 +51,33 @@ const ogImage = new URL('/og.jpg?v=3', Astro.site ?? 'https://ozyurt.dev').href;
     <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3" />
 
     <title>{pageTitle}</title>
-    <meta name="description" content={description} data-desc-tr={descriptionTr} />
+    <meta name="description" content={desc} />
     <meta name="author" content={site.name} />
-    <link rel="canonical" href={canonical} />
+    {noindex ? <meta name="robots" content="noindex" /> : (
+      <Fragment>
+        <link rel="canonical" href={canonical} />
+        <link rel="alternate" hreflang="en" href={urls.en} />
+        <link rel="alternate" hreflang="tr" href={urls.tr} />
+        <link rel="alternate" hreflang="x-default" href={urls.en} />
+      </Fragment>
+    )}
 
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={site.name} />
     <meta property="og:title" content={pageTitle} />
-    <meta property="og:description" content={description} />
+    <meta property="og:description" content={desc} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:locale" content="en_US" />
-    <meta property="og:locale:alternate" content="tr_TR" />
+    <meta property="og:locale" content={lang === 'tr' ? 'tr_TR' : 'en_US'} />
+    <meta property="og:locale:alternate" content={lang === 'tr' ? 'en_US' : 'tr_TR'} />
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={pageTitle} />
-    <meta name="twitter:description" content={description} />
+    <meta name="twitter:description" content={desc} />
     <meta name="twitter:image" content={ogImage} />
 
     <!-- Fonts: kendi sunucumuzda (OFL). Latin alt kümeleri önceden yüklenir. -->
@@ -64,63 +85,15 @@ const ogImage = new URL('/og.jpg?v=3', Astro.site ?? 'https://ozyurt.dev').href;
     <link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
 
     <!-- Structured data -->
-    <script type="application/ld+json" set:html={JSON.stringify({
-      '@context': 'https://schema.org',
-      '@type': 'Person',
-      name: site.name,
-      url: 'https://ozyurt.dev',
-      email: `mailto:${site.email}`,
-      jobTitle: site.role.en,
-      address: { '@type': 'PostalAddress', addressLocality: 'Kütahya', addressCountry: 'TR' },
-      sameAs: [site.linkedin, site.github],
-    })} />
-
-    <!-- Dil: boyamadan önce kayıttan oku (titreme olmasın) -->
-    <script is:inline>
-      (function () {
-        try {
-          var stored = localStorage.getItem('lang');
-          var lang = stored === 'tr' || stored === 'en' ? stored : 'en';
-          document.documentElement.setAttribute('data-lang', lang);
-          document.documentElement.setAttribute('lang', lang);
-        } catch (e) {}
-      })();
-    </script>
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
   </head>
   <body>
-    <a class="skip-link" href="#main"><span data-lang="en">Skip to content</span><span data-lang="tr" lang="tr">İçeriğe geç</span></a>
+    <a class="skip-link" href="#main">{lang === 'tr' ? 'İçeriğe geç' : 'Skip to content'}</a>
     <Header path={path} />
     <main id="main">
       <slot />
     </main>
     <Footer sheet={sheet} variant={footer} />
     <Lightbox />
-
-    <script is:inline>
-      // Dil geçişi — data-lang özniteliği + localStorage
-      (function () {
-        function sync(lang) {
-          document.querySelectorAll('[data-lang-set]').forEach(function (b) {
-            b.setAttribute('aria-pressed', b.getAttribute('data-lang-set') === lang ? 'true' : 'false');
-          });
-          var meta = document.querySelector('meta[name="description"]');
-          if (meta) {
-            if (!meta.dataset.descEn) meta.dataset.descEn = meta.getAttribute('content');
-            meta.setAttribute('content', lang === 'tr' ? meta.dataset.descTr : meta.dataset.descEn);
-          }
-          document.dispatchEvent(new CustomEvent('langchange', { detail: lang }));
-        }
-        document.addEventListener('click', function (e) {
-          var btn = e.target.closest('[data-lang-set]');
-          if (!btn) return;
-          var lang = btn.getAttribute('data-lang-set');
-          document.documentElement.setAttribute('data-lang', lang);
-          document.documentElement.setAttribute('lang', lang);
-          try { localStorage.setItem('lang', lang); } catch (e) {}
-          sync(lang);
-        });
-        sync(document.documentElement.getAttribute('data-lang') || 'en');
-      })();
-    </script>
   </body>
 </html>

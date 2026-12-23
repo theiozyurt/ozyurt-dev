@@ -5,6 +5,10 @@ import Stamp from '../../components/Stamp.astro';
 import T from '../../components/T.astro';
 import leadership from '../../data/leadership.json';
 import stamps from '../../data/stamps.json';
+import { langOf, localize } from '../../lib/i18n';
+
+const lang = langOf(Astro.url);
+const to = (path: string) => localize(path, lang);
 
 const bi = (v: any) => (typeof v === 'string' ? { en: v, tr: v } : v);
 const S = stamps as Record<string, any>;
@@ -12,6 +16,7 @@ const S = stamps as Record<string, any>;
 
 <BaseLayout
   title="Leadership"
+  titleTr="Liderlik"
   path="/leadership"
   sheet="05"
   description="Community & leadership by İsmail Özyurt — founding president of KSBÜ Teknofest Club, Deneyap mentor, T3 Foundation scholar, and ÜNİDES project coordinator."
@@ -31,7 +36,7 @@ const S = stamps as Record<string, any>;
       </div>
       <figure class="fig intro-fig">
         <span class="fig-block" style="background: var(--pink)" aria-hidden="true"></span>
-        <img src="/images/teknofest.jpeg" width="2048" height="1536" alt="İsmail Özyurt on duty at TEKNOFEST, in front of a Bayraktar Akıncı" />
+        <img src="/images/teknofest.jpeg" width="2048" height="1536" alt={lang === 'tr' ? 'İsmail Özyurt TEKNOFEST’te görev başında, Bayraktar Akıncı’nın önünde' : 'İsmail Özyurt on duty at TEKNOFEST, in front of a Bayraktar Akıncı'} />
         <figcaption class="k"><T en="Fig. 02 — At TEKNOFEST" tr="Şekil 02 — TEKNOFEST’te" /></figcaption>
       </figure>
     </div>
@@ -60,7 +65,7 @@ const S = stamps as Record<string, any>;
               {s.stat && (
                 <p class="stat"><span class="disp stat-n">{s.stat}</span><span class="stat-l"><T t={s.statLabel} /></span></p>
               )}
-              <a class="ulink" href={`/leadership/${item.slug}`}><T en="View details →" tr="Detayları gör →" /></a>
+              <a class="ulink" href={to(`/leadership/${item.slug}`)}><T en="View details →" tr="Detayları gör →" /></a>
             </div>
           </article>
         );

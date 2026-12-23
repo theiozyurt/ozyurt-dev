@@ -1,0 +1,9 @@
+---
+/** İçinde bağlantı ya da biçim olan metinler için: yalnız kendi dilinin adresinde basılır.
+ *  <L is="tr">…</L>  — düz metinde <T /> kullan. */
+import { langOf, type Lang } from '../lib/i18n';
+
+interface Props { is: Lang }
+const show = langOf(Astro.url) === Astro.props.is;
+---
+{show && <span><slot /></span>}

@@ -3,6 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import PrintTitle from '../components/PrintTitle.astro';
 import T from '../components/T.astro';
 import site from '../data/site.json';
+import L from '../components/L.astro';
 
 const channels = [
   { k: { en: 'Email', tr: 'E-posta' }, v: site.email, href: `mailto:${site.email}` },
@@ -15,6 +16,7 @@ const channels = [
 
 <BaseLayout
   title="Contact"
+  titleTr="İletişim"
   path="/contact"
   sheet="08"
   footer="name"
@@ -24,7 +26,7 @@ const channels = [
   <section class="wrap sheet">
     <div class="sheet-row">
       <p class="k"><T en="Sheet 08 / 08 · Contact" tr="Sayfa 08 / 08 · İletişim" /></p>
-      <p class="k"><span data-lang="en">Replies come from {site.email}</span><span data-lang="tr" lang="tr">Yanıtlar <span lang="en">{site.email}</span> adresinden gelir</span></p>
+      <p class="k"><L is="en">Replies come from {site.email}</L><L is="tr">Yanıtlar <span lang="en">{site.email}</span> adresinden gelir</L></p>
     </div>
     <div class="intro">
       <PrintTitle en="Let’s talk." tr="Konuşalım." size="clamp(64px, 11vw, 176px)" class="intro-h" />
@@ -125,7 +127,7 @@ const channels = [
     var sticky = null; // success / error / invalid mesajı, kullanıcı yeniden yazana kadar kalır
     var sending = false;
 
-    function lang() { return document.documentElement.getAttribute('data-lang') === 'tr' ? 'tr' : 'en'; }
+    function lang() { return document.documentElement.lang === 'tr' ? 'tr' : 'en'; }
 
     function placeholders() {
       var l = lang();
@@ -166,7 +168,6 @@ const channels = [
     }
 
     form.addEventListener('input', function () { sticky = null; render(); });
-    document.addEventListener('langchange', function () { placeholders(); render(); });
 
     form.addEventListener('submit', function (e) {
       e.preventDefault();

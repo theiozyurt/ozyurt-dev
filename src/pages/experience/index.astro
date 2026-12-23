@@ -3,6 +3,10 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import PrintTitle from '../../components/PrintTitle.astro';
 import T from '../../components/T.astro';
 import allExperience from '../../data/experience.json';
+import { langOf, localize } from '../../lib/i18n';
+
+const lang = langOf(Astro.url);
+const to = (path: string) => localize(path, lang);
 
 // "hidden": true olan kayıtlar listede görünmez (veri experience.json içinde durur)
 const experience = (allExperience as any[]).filter((e) => !e.hidden);
@@ -31,6 +35,7 @@ const lineBg = `linear-gradient(90deg, ${route.slice(0, -1).map((r, i) => `${r.c
 
 <BaseLayout
   title="Experience"
+  titleTr="Deneyim"
   path="/experience"
   sheet="02"
   description="Experience of İsmail Özyurt — CTO at Ceviz Biyoteknoloji, internships at Gürok Group and Güral Porselen, and Erasmus+ research at the University of Salerno."
@@ -50,7 +55,7 @@ const lineBg = `linear-gradient(90deg, ${route.slice(0, -1).map((r, i) => `${r.c
       <div class="route" style={`--n: ${route.length}`}>
         <span class="route-line" style={`background: ${lineBg}`} aria-hidden="true"></span>
         {route.map((r) => (
-          <a class="stn" href={r.href}>
+          <a class="stn" href={to(r.href)}>
             <span class:list={['stn-dot', { pulse: r.pulse }]} style={`background: ${r.c}`} aria-hidden="true"></span>
             <span class="cond stn-year"><T t={r.year} /></span>
             <span class="stn-label"><T t={r.label} /></span>
@@ -96,8 +101,8 @@ const lineBg = `linear-gradient(90deg, ${route.slice(0, -1).map((r, i) => `${r.c
             )}
             {e.tags?.length > 0 && <div class="chips">{e.tags.map((t: string) => <span class="chip">{t}</span>)}</div>}
             <div class="stop-links">
-              {e.link && <a class="btn btn--ink btn--sm" href={e.link}><T t={bi(e.linkLabel)} /> →</a>}
-              {e.slug && <a class="ulink" href={`/experience/${e.slug}`}><T en="View details →" tr="Detayları gör →" /></a>}
+              {e.link && <a class="btn btn--ink btn--sm" href={to(e.link)}><T t={bi(e.linkLabel)} /> →</a>}
+              {e.slug && <a class="ulink" href={to(`/experience/${e.slug}`)}><T en="View details →" tr="Detayları gör →" /></a>}
             </div>
           </div>
         </article>

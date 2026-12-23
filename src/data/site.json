@@ -5,6 +5,10 @@
     "en": "Computer Engineering student & CTO at Ceviz Biyoteknoloji",
     "tr": "Bilgisayar Mühendisliği öğrencisi & Ceviz Biyoteknoloji'de CTO"
   },
+  "homeTitle": {
+    "en": "İsmail Özyurt — Software developer & CTO at Ceviz Biyoteknoloji",
+    "tr": "İsmail Özyurt — Yazılımcı ve Ceviz Biyoteknoloji CTO’su"
+  },
   "location": {
     "en": "Kütahya, Türkiye",
     "tr": "Kütahya, Türkiye"
@@ -17,8 +21,8 @@
   "cevizSite": "https://cevizbiotech.com",
   "cevizSiteLabel": "cevizbiotech.com",
   "description": {
-    "en": "İsmail Özyurt — Computer Engineering student at Kütahya Health Sciences University and CTO at Ceviz Biyoteknoloji.",
-    "tr": "Kütahya Sağlık Bilimleri Üniversitesi'nde Bilgisayar Mühendisliği okuyorum. Ceviz Biyoteknoloji'de CTO olarak çalışıyorum."
+    "en": "İsmail Özyurt is a software developer from Kütahya, Türkiye: Computer Engineering student at Kütahya Health Sciences University and CTO at Ceviz Biyoteknoloji.",
+    "tr": "İsmail Özyurt, Kütahya’da yaşayan bir yazılımcı. Kütahya Sağlık Bilimleri Üniversitesi’nde Bilgisayar Mühendisliği okuyor, Ceviz Biyoteknoloji’de CTO olarak çalışıyor."
   },
   "nav": [
     { "href": "/", "en": "Home", "tr": "Ana Sayfa" },
