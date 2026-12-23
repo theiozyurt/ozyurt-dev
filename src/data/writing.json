@@ -1,0 +1,16 @@
+[
+  {
+    "slug": "dmk-astronomy-camera-apple-silicon",
+    "date": "2026-12-23",
+    "color": "var(--c7)",
+    "minutes": 5,
+    "title": {
+      "en": "Getting an astronomy camera to work on an Apple Silicon Mac",
+      "tr": "Bir astronomi kamerasını Apple Silicon Mac’te çalıştırmak"
+    },
+    "description": {
+      "en": "How İsmail Özyurt got a DMK 22AUC03 camera streaming on an M5 Mac: libusb, the EUVC protocol, a misleading descriptor and a recorder that never makes the camera wait.",
+      "tr": "İsmail Özyurt, DMK 22AUC03 kamerayı M5 işlemcili bir Mac’te nasıl çalıştırdığını anlatıyor: libusb, EUVC protokolü, yanıltıcı bir format bilgisi ve kamerayı bekletmeyen kayıt."
+    }
+  }
+]

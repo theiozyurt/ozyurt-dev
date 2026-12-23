@@ -16,6 +16,7 @@ interface Props {
   sheet?: string;              // "01" … "08": alt bilgide "Sayfa NN / 08"
   footer?: 'talk' | 'name';
   noindex?: boolean;
+  published?: string;          // yazılar: "2026-12-23"
 }
 
 const {
@@ -27,6 +28,7 @@ const {
   sheet,
   footer = 'talk',
   noindex = false,
+  published,
 } = Astro.props;
 
 const lang = langOf(Astro.url);
@@ -39,7 +41,7 @@ const ownTitle = lang === 'tr' ? titleTr : title;
 const pageTitle = ownTitle ? `${ownTitle} — ${site.name}` : site.homeTitle[lang];
 const desc = lang === 'tr' ? descriptionTr : description;
 const ogImage = abs('/og.jpg?v=3');
-const jsonLd = pageGraph({ lang, canonical, title: pageTitle, description: desc, isHome });
+const jsonLd = pageGraph({ lang, canonical, title: pageTitle, description: desc, isHome, published });
 ---
 
 <!doctype html>
@@ -63,7 +65,8 @@ const jsonLd = pageGraph({ lang, canonical, title: pageTitle, description: desc,
     )}
 
     <!-- Open Graph -->
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={published ? 'article' : 'website'} />
+    {published && <meta property="article:published_time" content={published} />}
     <meta property="og:site_name" content={site.name} />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={desc} />

@@ -5,6 +5,7 @@ import Gallery from '../../components/Gallery.astro';
 import T from '../../components/T.astro';
 import projects from '../../data/projects.json';
 import meta from '../../data/project-meta.json';
+import writing from '../../data/writing.json';
 import { langOf, localize } from '../../lib/i18n';
 
 const lang = langOf(Astro.url);
@@ -23,6 +24,7 @@ const { project, n, next } = Astro.props as any;
 const bi = (v: any) => (typeof v === 'string' ? { en: v, tr: v } : v);
 const title = bi(project.title);
 const m = (meta as Record<string, any>)[project.slug] ?? {};
+const article = writing.find((w) => w.slug === m.article);
 const points = (project.points ?? []).map(bi);
 ---
 
@@ -63,6 +65,7 @@ const points = (project.points ?? []).map(bi);
         )}
         <div class="btns">
           <a class="btn btn--ink" href={`https://ismail.ozyurt.dev/${project.slug}`}><T en="Screens & stack on ismail.ozyurt.dev" tr="Ekranlar ve teknolojiler ismail.ozyurt.dev’de" /> ↗</a>
+          {article && <a class="btn btn--lime" href={to(`/writing/${article.slug}`)}><T en="Read how it works" tr="Nasıl çalıştığını oku" /> →</a>}
           {project.repo && <a class="btn" href={project.repo} rel="noopener"><T en="View repo" tr="Repoyu gör" /> ↗</a>}
           {project.report && <a class="btn" href={project.report.href} download>↓ <T t={bi(project.report.label)} /></a>}
         </div>

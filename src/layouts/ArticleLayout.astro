@@ -1,0 +1,56 @@
+---
+/** Yazı sayfası: başlık ve tarih src/data/writing.json'dan gelir, gövde slot'tur. */
+import BaseLayout from './BaseLayout.astro';
+import PrintTitle from '../components/PrintTitle.astro';
+import T from '../components/T.astro';
+import writing from '../data/writing.json';
+import { langOf, localize } from '../lib/i18n';
+
+interface Props { slug: string }
+const a = writing.find((w) => w.slug === Astro.props.slug)!;
+const lang = langOf(Astro.url);
+const to = (path: string) => localize(path, lang);
+const date = new Intl.DateTimeFormat(lang === 'tr' ? 'tr-TR' : 'en-GB', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(a.date));
+---
+
+<BaseLayout
+  path={`/writing/${a.slug}`}
+  title={a.title.en}
+  titleTr={a.title.tr}
+  description={a.description.en}
+  descriptionTr={a.description.tr}
+  published={a.date}
+>
+  <article>
+    <header class="wrap sheet">
+      <div class="sheet-row">
+        <a class="back k" href={to('/writing')}>← <T en="Writing" tr="Yazılar" /></a>
+        <p class="k"><time datetime={a.date}>{date}</time> · <T en={`${a.minutes} min read`} tr={`${a.minutes} dakika`} /></p>
+      </div>
+      <PrintTitle en={a.title.en} tr={a.title.tr} size="clamp(40px, 5.4vw, 88px)" />
+      <p class="by"><T en="By" tr="Yazan:" /> <a href={to('/')} rel="author">İsmail Özyurt</a></p>
+    </header>
+    <div class="wrap sec"><div class="prose"><slot /></div></div>
+  </article>
+  <section class="wrap sec">
+    <div class="next-row">
+      <a class="btn" href={to('/writing')}>← <T en="All writing" tr="Tüm yazılar" /></a>
+      <a class="ulink" href={to('/contact')}><T en="Questions? Write to me →" tr="Sorun mu var? Bana yaz →" /></a>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .by { margin-top: 24px; font-weight: 600; }
+  .prose { max-width: 720px; font-size: clamp(17px, 1.3vw, 19px); line-height: 1.7; }
+  .prose :global(h2) { margin: 2.2em 0 0.6em; font: 800 clamp(24px, 2.2vw, 32px)/1.1 var(--font-display); letter-spacing: -0.02em; }
+  .prose :global(p + p), .prose :global(ul), .prose :global(pre) { margin-top: 1.1em; }
+  .prose :global(ul) { padding-left: 1.2em; }
+  .prose :global(li + li) { margin-top: 0.5em; }
+  .prose :global(code) { font: 500 0.88em/1.5 ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }
+  .prose :global(:not(pre) > code) { padding: 0.1em 0.35em; background: var(--paper-hover); overflow-wrap: anywhere; }
+  .prose :global(pre) { overflow-x: auto; padding: 18px 20px; background: var(--ink); color: var(--night-text); }
+  .prose :global(figure) { margin: 2em 0; }
+  .prose :global(figcaption) { margin-top: 12px; font-size: 15px; line-height: 1.5; color: var(--ink-2); }
+  .prose :global(a) { text-underline-offset: 3px; }
+</style>

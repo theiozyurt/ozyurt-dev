@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PrintTitle from '../components/PrintTitle.astro';
+import WritingList from '../components/WritingList.astro';
 import T from '../components/T.astro';
 import site from '../data/site.json';
 import { langOf, localize } from '../lib/i18n';
@@ -160,6 +161,14 @@ const pills = ['--c1', '--c2', '--c3', '--c4', '--c5', '--night-text', '--c7', '
         </a>
       ))}
     </div>
+  </section>
+
+  <section class="wrap sec" aria-labelledby="writing">
+    <div class="sec-head">
+      <h2 id="writing" class="disp sec-title"><T en="Writing" tr="Yazılar" /></h2>
+      <p class="k">04</p>
+    </div>
+    <WritingList />
   </section>
 
   <section class="sister" aria-labelledby="sister">

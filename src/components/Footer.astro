@@ -33,9 +33,15 @@ const year = new Date().getFullYear();
     </nav>
 
     <div class="ftr-col">
+      <p class="k"><T en="Notes" tr="Notlar" /></p>
+      <a href={to('/writing')}><T en="Writing" tr="Yazılar" /></a>
+    </div>
+
+    <div class="ftr-col">
       <p class="k"><T en="Elsewhere" tr="Diğer adresler" /></p>
       <a href={site.linkedin} rel="me">LinkedIn ↗</a>
       <a href={site.github} rel="me">GitHub ↗</a>
+      <a href={site.orcid} rel="me">ORCID ↗</a>
       <a href={site.cevizSite} lang="tr">Ceviz Biyoteknoloji ↗</a>
       <a href="https://ismail.ozyurt.dev">ismail.ozyurt.dev ↗</a>
     </div>

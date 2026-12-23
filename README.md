@@ -59,6 +59,7 @@ Yeni çift dilli metin için `T` bileşenini kullan:
 - `src/data/stamps.json` — liderlik sayfasındaki mürekkep damgalarının yazıları ve renkleri
 - `src/data/leadership.json` — liderlik/topluluk
 - `src/data/cv.json` — CV özeti, eğitim, beceri, dil, sertifika
+- Yazılar: başlık ve tarih `src/data/writing.json`, metin `src/pages/writing/<slug>.astro` (iki dil aynı dosyada)
 - Ceviz case study: `src/pages/projects/ceviz.astro`
 
 ## Cloudflare Pages'e deploy

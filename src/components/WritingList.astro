@@ -1,0 +1,32 @@
+---
+/** Yazı listesi (ana sayfa ve /writing). Kaynak: src/data/writing.json */
+import T from './T.astro';
+import writing from '../data/writing.json';
+import { langOf, localize } from '../lib/i18n';
+
+const lang = langOf(Astro.url);
+const list = [...writing].sort((a, b) => b.date.localeCompare(a.date));
+const fmt = new Intl.DateTimeFormat(lang === 'tr' ? 'tr-TR' : 'en-GB', { dateStyle: 'long', timeZone: 'UTC' });
+---
+<div class="list">
+  {list.map((w) => (
+    <a class="item lift" href={localize(`/writing/${w.slug}`, lang)}>
+      <span class="bar" style={`background: ${w.color}`} aria-hidden="true"></span>
+      <span class="body">
+        <span class="k">{fmt.format(new Date(w.date))}</span>
+        <span class="disp h"><T t={w.title} /></span>
+        <span class="go"><T en="Read it →" tr="Oku →" /></span>
+      </span>
+    </a>
+  ))}
+</div>
+
+<style>
+  .list { display: grid; gap: 16px; }
+  .item { display: flex; border: 1.5px solid var(--ink); background: var(--card); text-decoration: none; }
+  .item:hover { color: var(--ink); }
+  .bar { flex: 0 0 clamp(20px, 6vw, 88px); border-right: 2px dashed var(--ink); }
+  .body { display: flex; flex-direction: column; gap: 14px; min-width: 0; padding: 22px; }
+  .h { font-size: clamp(24px, 3vw, 44px); line-height: 1; letter-spacing: -0.03em; }
+  .go { font-weight: 600; }
+</style>

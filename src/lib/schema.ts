@@ -31,12 +31,12 @@ const person = (lang: Lang) => ({
   address: { '@type': 'PostalAddress', addressLocality: 'Kütahya', addressCountry: 'TR' },
   knowsAbout: ['Flutter', 'Firebase', 'Python', 'Computer Vision', 'Health Technology'],
   knowsLanguage: ['tr', 'en', 'it'],
-  sameAs: [site.linkedin, site.github, 'https://ismail.ozyurt.dev/'],
+  sameAs: [site.linkedin, site.github, 'https://ismail.ozyurt.dev/', site.orcid],
 });
 
-interface Page { lang: Lang; canonical: string; title: string; description: string; isHome: boolean }
+interface Page { lang: Lang; canonical: string; title: string; description: string; isHome: boolean; published?: string }
 
-export function pageGraph({ lang, canonical, title, description, isHome }: Page) {
+export function pageGraph({ lang, canonical, title, description, isHome, published }: Page) {
   return {
     '@context': 'https://schema.org',
     '@graph': [
@@ -51,6 +51,18 @@ export function pageGraph({ lang, canonical, title, description, isHome }: Page)
         isPartOf: { '@id': WEBSITE_ID },
         [isHome ? 'mainEntity' : 'about']: { '@id': PERSON_ID },
       },
+      ...(published ? [{
+        '@type': 'BlogPosting',
+        '@id': `${canonical}#article`,
+        headline: title.replace(` — ${site.name}`, ''),
+        description,
+        datePublished: published,
+        inLanguage: lang,
+        image: `${HOME}og.jpg`,
+        mainEntityOfPage: { '@id': `${canonical}#page` },
+        author: { '@id': PERSON_ID },
+        publisher: { '@id': PERSON_ID },
+      }] : []),
       person(lang),
     ],
   };

@@ -1,0 +1,20 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PrintTitle from '../../components/PrintTitle.astro';
+import WritingList from '../../components/WritingList.astro';
+import T from '../../components/T.astro';
+---
+
+<BaseLayout
+  title="Writing"
+  titleTr="Yazılar"
+  path="/writing"
+  description="Engineering notes by İsmail Özyurt: what he built, what broke along the way and what the measurements showed."
+  descriptionTr="İsmail Özyurt’un mühendislik notları: ne yaptığı, yolda neyin bozulduğu ve ölçümlerin ne gösterdiği."
+>
+  <section class="wrap sheet">
+    <div class="sheet-row"><p class="k"><T en="Writing" tr="Yazılar" /></p></div>
+    <PrintTitle en="Notes from the workbench." tr="Çalışma masasından notlar." size="clamp(52px, 8vw, 128px)" />
+  </section>
+  <section class="wrap sec"><WritingList /></section>
+</BaseLayout>

@@ -1,0 +1,115 @@
+---
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+import { langOf, localize } from '../../lib/i18n';
+
+const lang = langOf(Astro.url);
+const tr = lang === 'tr';
+const project = localize('/projects/dmk22auc03-macos-driver', lang);
+const yuy = ['Y', 'U', 'Y', 'V', 'Y', 'U', 'Y', 'V'];
+const commit = `// ${tr ? '8 bayt: ipucu, format, kare boyutu, süre (333333 × 100 ns ≈ 30 FPS)' : '8 bytes: hint, format, frame size, interval (333333 × 100 ns ≈ 30 FPS)'}
+return {1, 0, uint8_t(m.format), uint8_t(m.frame),
+        0x15, 0x16, 0x05, 0};`;
+---
+
+<ArticleLayout slug="dmk-astronomy-camera-apple-silicon">
+  {tr ? (
+    <Fragment>
+      <p>DMK 22AUC03, The Imaging Source’un siyah beyaz bir USB kamerası. Ben onu gökyüzü için değil, laboratuvarda uzun deney videoları kaydetmek için kullanmak istiyordum. Elimdeki bilgisayar ise M5 işlemcili bir Mac’ti ve kamera orada hazır araçlarla çalışmıyordu.</p>
+      <p>Sonunda kamerayla doğrudan konuşan küçük bir C++ aracı çıktı. Bu yazı oraya giden yolu, özellikle de beni en çok yanıltan yeri anlatıyor.</p>
+
+      <h2>Kamera neden listede yok?</h2>
+      <p>Mac’te USB kamera okuyan açık kaynak araçların birçoğu <code>libuvc</code> kütüphanesine dayanır. Kaynağına bakınca sebep göründü: <code>libuvc</code>, kimliği <code>199e:8201</code> ile <code>199e:8208</code> arasında olan cihazları listeden bilerek çıkarıyor. Benim kameram <code>199e:8202</code>.</p>
+      <p>Bunun haklı bir nedeni var. Bu kameralar standart USB video protokolünü değil, EUVC denen üreticiye özel bir türevini konuşuyor. Yani filtreyi kaldırmak yetmez, o dili de konuşmak gerekir. Bir kat aşağı inip <code>libusb</code> ile çalışmaya karar verdim. Protokolün davranışı için dayanağım, James Fidell’in Open Astro Project kodu oldu.</p>
+
+      <h2>Görüntüyü başlatan sekiz bayt</h2>
+      <p>Akış kısaca şöyle: kontrol arayüzünü al, kamera tipini oku, görüntü arayüzünü al, istediğin formatı bildir, sonra gelen veriyi topla. Formatı bildiren mesaj yalnızca sekiz bayt:</p>
+      <pre><code set:text={commit} /></pre>
+      <p>Bundan sonra kamera veri göndermeye başlıyor. Her paketin başında iki baytlık bir başlık var. İçindeki bir bit her yeni karede değişiyor, bir başkası karenin bittiğini söylüyor. Kareleri bu iki işaretle birleştiriyorum. Eksik, hatalı ya da fazla uzun gelen kareyi ise görüntü diye kaydetmiyorum.</p>
+
+      <h2>“Desteklenen mod: 0”</h2>
+      <p>İlk sürüm kamerayı buldu, iki arayüzü de aldı ve tek bir görüntü modu bile göremedi. Çünkü siyah beyaz bir kameradan <code>Y800</code> formatını bekliyordum. Kamera ise kendini <code>YUY2</code> ve <code>UYVY</code>, yani renkli formatlarla tanıtıyordu.</p>
+      <p>Üstelik bildirdiği genişlik 372 pikseldi. Görüntünün 744 piksel olması gerekiyordu.</p>
+    </Fragment>
+  ) : (
+    <Fragment>
+      <p>The DMK 22AUC03 is a monochrome USB camera from The Imaging Source. I didn’t want it for the night sky. I wanted it to record long experiment videos in a lab. The computer I had was an M5 Mac, and the camera didn’t work there with the tools at hand.</p>
+      <p>What came out of it is a small C++ tool that talks to the camera directly. This is how it got there, and especially the part that misled me the most.</p>
+
+      <h2>Why isn’t the camera on the list?</h2>
+      <p>Many open-source tools that read USB cameras on a Mac rely on a library called <code>libuvc</code>. Its source showed the reason: <code>libuvc</code> deliberately skips devices with IDs from <code>199e:8201</code> to <code>199e:8208</code>. Mine is <code>199e:8202</code>.</p>
+      <p>There’s a fair reason for that. These cameras don’t speak the standard USB video protocol but a vendor-specific relative of it called EUVC. Removing the filter wouldn’t be enough; you have to speak the language too. So I went one layer down and worked with <code>libusb</code>. For the protocol’s behaviour I relied on James Fidell’s Open Astro Project.</p>
+
+      <h2>Eight bytes that start the picture</h2>
+      <p>The flow in short: claim the control interface, read the camera type, claim the video interface, announce the format you want, then collect what arrives. The message that announces the format is only eight bytes:</p>
+      <pre><code set:text={commit} /></pre>
+      <p>After that, the camera starts sending. Every packet begins with a two-byte header. One bit in it flips with each new frame, and another says the frame is finished. I put frames together using those two signals. A frame that arrives short, damaged or too long is never saved as an image.</p>
+
+      <h2>“Supported modes: 0”</h2>
+      <p>The first version found the camera, claimed both interfaces and couldn’t see a single video mode. I was expecting a monochrome camera to offer the <code>Y800</code> format. This one introduced itself with <code>YUY2</code> and <code>UYVY</code>, which are colour formats.</p>
+      <p>It also reported a width of 372 pixels, when the image should have been 744.</p>
+    </Fragment>
+  )}
+
+  <figure>
+    <div class="bytes" role="img" aria-label={tr ? 'Aynı sekiz bayt: YUY2 olarak dört renkli piksel, MONO8 olarak sekiz gri piksel' : 'The same eight bytes: four colour pixels as YUY2, eight grey pixels as MONO8'}>
+      <p class="k">{tr ? 'Kameranın söylediği: YUY2, 4 piksel' : 'What the camera says: YUY2, 4 pixels'}</p>
+      <div class="row">{yuy.map((c, i) => <span class:list={['b', c.toLowerCase(), { end: i % 2 === 1 }]}>{c}</span>)}</div>
+      <p class="k">{tr ? 'Gerçekte gönderdiği: MONO8, 8 piksel' : 'What it really sends: MONO8, 8 pixels'}</p>
+      <div class="row">{yuy.map((_, i) => <span class="b end" style={`background: hsl(0 0% ${[88, 78, 64, 50, 58, 70, 82, 92][i]}%)`}>{i + 1}</span>)}</div>
+    </div>
+    <figcaption>{tr ? '372 × 480 × 2 bayt ile 744 × 480 × 1 bayt aynı sayıdır: 357.120.' : '372 × 480 × 2 bytes and 744 × 480 × 1 byte are the same number: 357,120.'}</figcaption>
+  </figure>
+
+  {tr ? (
+    <Fragment>
+      <p>İşin güzel yanı şu: iki yorumda da bayt sayısı aynı. Kamera her karede 357.122 bayt gönderiyor. İki baytlık başlığı çıkarınca geriye 357.120 kalıyor. Yani karenin tam geldiğine bakmak, hangi yorumun doğru olduğunu söylemiyor.</p>
+      <p>Bu yüzden tahmin etmek yerine ikisini de kaydettim. Araç her kare için ham baytları, MONO8 yorumunu ve YUV parlaklık yorumunu ayrı dosyalara yazdı. Yan yana açınca cevap ortadaydı: YUV yorumu sahneyi yatay olarak sıkıştırıyor, MONO8 yorumu düzgün gösteriyordu. Kamera renkli bir etiket taşıyordu ama siyah beyaz veri gönderiyordu.</p>
+
+      <h2>Kamera beklemez</h2>
+      <p>İlk on karede ölçtüğüm hız saniyede yaklaşık 68 kareydi. Bu hızda disk bir an yavaşlarsa kayıp başlar. O yüzden USB verisini alan kod hiçbir zaman diske yazmıyor. Kareyi önceden ayrılmış 30 yerlik bir kuyruğa bırakıp dönüyor; H.264 kodlama ve dosya yazımı ayrı bir iş parçacığında yürüyor.</p>
+      <p>Kuyruk doluysa beklemiyor, kareyi düşürüyor ve bunu sayıyor. Deney videosunda sessizce kaybolan bir kare, kaydın sonunda gördüğün bir kayıp sayısından çok daha tehlikeli.</p>
+      <p>Bunu, saniyede 68 kare üreten sahte bir USB kaynağıyla 15 dakika denedim: 61.187 karenin tamamı yazıldı ve kuyrukta en fazla iki yer doldu.</p>
+
+      <h2>Henüz doğrulamadıklarım</h2>
+      <ul>
+        <li>15 dakikalık deneme sahte kaynakla yapıldı. Aynı süreyi gerçek kamerayla koşturmam gerekiyor.</li>
+        <li>Altı görüntü modundan yalnızca birini, 744 × 480’i gerçek karelerle doğruladım.</li>
+        <li>Pozlama ve kazanç ayarı henüz yok. Parlak bölgeler bu yüzden patlayabiliyor.</li>
+      </ul>
+
+      <h2>Aklımda kalan</h2>
+      <p>Bir cihazın kendini nasıl tanıttığı ile ne gönderdiği aynı şey olmayabilir. Emin olmadığım yerde yorumu değil ham veriyi saklamak işimi kurtardı; çünkü ham veri dururken yanlış tahmin yalnızca bir deneme eder.</p>
+      <p>Kod GPL-3.0 lisansıyla <a href="https://github.com/theiozyurt/dmk22auc03-driver">GitHub’da</a>. Projenin kısa özeti de <a href={project}>burada</a>.</p>
+    </Fragment>
+  ) : (
+    <Fragment>
+      <p>Here’s the neat part: both readings add up to the same number of bytes. The camera sends 357,122 bytes per frame. Take off the two-byte header and 357,120 remain. So checking that a frame arrived whole tells you nothing about which reading is right.</p>
+      <p>Instead of guessing, I saved both. For every frame the tool wrote the raw bytes, the MONO8 reading and the YUV brightness reading to separate files. Side by side, the answer was plain: the YUV reading squeezed the scene horizontally, and the MONO8 one looked right. The camera wore a colour label but was sending monochrome data.</p>
+
+      <h2>The camera doesn’t wait</h2>
+      <p>Over the first ten frames I measured about 68 frames per second. At that rate, one slow moment on the disk is enough to start losing data. So the code that receives USB data never writes to disk. It drops the frame into a queue of 30 preallocated slots and returns; H.264 encoding and file writing happen on a separate thread.</p>
+      <p>If the queue is full it doesn’t wait. It drops the frame and counts it. In an experiment video, a frame that disappears silently is far more dangerous than a loss count you can read at the end.</p>
+      <p>I ran this for 15 minutes against a fake USB source producing 68 frames per second: all 61,187 frames were written, and the queue never held more than two.</p>
+
+      <h2>What I haven’t verified yet</h2>
+      <ul>
+        <li>The 15-minute run used a fake source. The same run with the real camera is still to be done.</li>
+        <li>Of the six video modes, I’ve confirmed only one, 744 × 480, with real frames.</li>
+        <li>There’s no exposure or gain control yet, so bright areas can blow out.</li>
+      </ul>
+
+      <h2>What stayed with me</h2>
+      <p>What a device says about itself and what it sends can be two different things. Where I wasn’t sure, keeping the raw data rather than my reading of it saved me: as long as the raw data is there, a wrong guess costs one more try.</p>
+      <p>The code is on <a href="https://github.com/theiozyurt/dmk22auc03-driver">GitHub</a> under GPL-3.0. There’s also a <a href={project}>short summary of the project</a>.</p>
+    </Fragment>
+  )}
+</ArticleLayout>
+
+<style>
+  .bytes { display: grid; gap: 10px; padding: 22px; border: 1.5px solid var(--ink); background: var(--card); }
+  .bytes .k:nth-of-type(2) { margin-top: 12px; }
+  .row { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); border: 1.5px solid var(--ink); border-right: 0; }
+  .b { display: grid; place-items: center; height: 52px; font-weight: 700; font-size: 15px; border-right: 1px dashed var(--rule); }
+  .b.end { border-right: 1.5px solid var(--ink); }
+  .y { background: #E9EAE4; } .u { background: var(--c11); } .v { background: var(--c9); }
+</style>
